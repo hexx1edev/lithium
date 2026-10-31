@@ -1,14 +1,14 @@
-export ARCH := riscv
+export ARCH := x86_64
 
 export PROJECT_ROOT := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 
-include scripts/$(ARCH).mk
+include $(PROJECT_ROOT)scripts/$(ARCH).mk
 
 export BUILD_DIR := $(PROJECT_ROOT)build
 
 export LIBK_DIR := $(PROJECT_ROOT)libk
-export LIBFDT_DIR := $(PROJECT_ROOT)libfdt
 export LITBOOT_DIR := $(PROJECT_ROOT)litboot
+export PROTOCOL_DIR := $(PROJECT_ROOT)protocol
 
 export CFLAGS := \
     $(ARCH_CFLAGS) \
@@ -17,7 +17,8 @@ export CFLAGS := \
     -fno-builtin \
     -fno-jump-tables \
     -I$(LIBK_DIR) \
-    -I$(LIBFDT_DIR) \
+    -I$(PROTOCOL_DIR) \
+    -I. \
     -Wall -Wextra       # better to use these flags sometimes
 
 export LDFLAGS := \

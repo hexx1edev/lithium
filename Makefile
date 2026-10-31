@@ -1,6 +1,6 @@
 include config.mk
 
-.PHONY: all libk libfdt litboot clean
+.PHONY: all libk litboot clean
 
 all: litboot
 
@@ -8,11 +8,7 @@ libk:
 	@echo "--> Building $@"
 	@$(MAKE) -C libk
 
-libfdt:
-	@echo "--> Building $@"
-	@$(MAKE) -C libfdt
-
-litboot: libk libfdt
+litboot:
 	@echo "--> Building $@"
 	@$(MAKE) -C litboot
 
