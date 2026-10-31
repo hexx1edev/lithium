@@ -8,9 +8,7 @@ export BUILD_DIR := $(PROJECT_ROOT)build
 
 export LIBK_DIR := $(PROJECT_ROOT)libk
 export LIBFDT_DIR := $(PROJECT_ROOT)libfdt
-export KERNEL_DIR := $(PROJECT_ROOT)kernel
-
-export RAMDISK_DIR := $(PROJECT_ROOT)ramdisk
+export LITBOOT_DIR := $(PROJECT_ROOT)litboot
 
 export CFLAGS := \
     $(ARCH_CFLAGS) \

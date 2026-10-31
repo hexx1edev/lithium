@@ -1,6 +1,6 @@
 # Lithium
 
-Lithium is a small and lightweight 64-bit monolithic multi-architecture kernel, written in C.
+Lithium is a small and lightweight 64-bit monolithic multi-architecture kernel(and bootloader), written in C.
 
 ## How it works
 
@@ -38,19 +38,20 @@ libfdt is a small standalone library, that kernel uses to work with FDT.
 
 libk implements essential functions from libc, that kernel uses.
 
+### litboot
+
+litboot is a minimal RISC-V bootloader that runs under OpenSBI on QEMU's `virt` machine. It currently prints `Hello, World!` through the UART using libk's printf callback, then waits. Kernel and ramdisk loading are not implemented yet.
+
 ## Building
 
 Before build, you can set target architecture in `config.mk` by setting ARCH variable to one of the following values:
 
 - riscv
 
-Install `riscv64-unknown-elf-gcc and binutils, make, cpio`, run `make all` to build project.
+Install Clang, LLD, LLVM tools (`llvm-ar` and `llvm-objcopy`), `make`, and `cpio`, then run `make all` to build the project. Clang must support the RISC-V target; no separate cross compiler is needed.
 
 ## Testing
 
-You can run the riscv-built kernel in QEMU using `./qemu_riscv.sh`, which runs  
-`qemu-system-riscv64 -M virt -m 512M -nographic -bios default -kernel build/kernel.bin -initrd build/rd.img`.  
-Feel free to add any device, that kernel supports, here's list of supported devices:
+Run `make all`, then `./make_disk.sh` and `./qemu_riscv.sh` to boot `build/litboot.elf` with QEMU's default OpenSBI firmware. The build also produces `build/litboot.bin`. After the OpenSBI banner, litboot prints `Hello, World!`. Press Ctrl-A followed by X to exit QEMU.
 
-- UART NS16500A char dev (enabled in QEMU)
-- PLIC (enabled in QEMU)
+`make_disk.sh` requires `sgdisk` (gdisk), `mkfs.fat` (dosfstools), and `mcopy` (mtools). It recreates `disk.img` as a 128 MiB GPT disk with one FAT32 partition containing the repository's `message.txt`, without root privileges or mounting. QEMU attaches it as a PCI NVMe device; litboot does not read it yet.

@@ -1,17 +1,20 @@
 export ARCH_CFLAGS := \
+    --target=riscv64-unknown-elf \
     -march=rv64gc \
     -mabi=lp64 \
 	-mcmodel=medany \
 	-mno-relax
 
 export ARCH_LDFLAGS := \
+    --target=riscv64-unknown-elf \
+    -fuse-ld=lld \
     -march=rv64gc \
     -mabi=lp64 \
 	-mcmodel=medany \
 	-mno-relax \
 	-Wl,--no-relax
 
-export CC := riscv64-unknown-elf-gcc
-export LD := riscv64-unknown-elf-gcc
-export AR := riscv64-unknown-elf-ar
-export OBJCOPY := riscv64-unknown-elf-objcopy
+export CC := clang
+export LD := clang
+export AR := llvm-ar
+export OBJCOPY := llvm-objcopy

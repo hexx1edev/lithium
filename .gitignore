@@ -2,4 +2,5 @@
 /.claude
 /build
 /compile_commands.json
-/dts.dts
+/dt.dts
+/disk.img

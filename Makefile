@@ -1,8 +1,8 @@
 include config.mk
 
-.PHONY: all libk libfdt kernel init ramdisk clean
+.PHONY: all libk libfdt litboot clean
 
-all: kernel ramdisk
+all: litboot
 
 libk:
 	@echo "--> Building $@"
@@ -12,19 +12,9 @@ libfdt:
 	@echo "--> Building $@"
 	@$(MAKE) -C libfdt
 
-kernel: libk libfdt
+litboot: libk libfdt
 	@echo "--> Building $@"
-	@$(MAKE) -C kernel
-
-init:
-	@echo "--> Building $@"
-	@$(MAKE) -C init
-
-ramdisk: init
-	@echo "--> Creating ramdisk"
-	@mkdir -p $(BUILD_DIR)/ramdisk
-	@cp -r $(RAMDISK_DIR)/. $(BUILD_DIR)/ramdisk/
-	@cd $(BUILD_DIR)/ramdisk && find . -print0 | cpio --null -o -H newc > $(BUILD_DIR)/rd.img
+	@$(MAKE) -C litboot
 
 clean:
 	@echo "--> Cleaning up"
