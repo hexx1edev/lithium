@@ -1,0 +1,16 @@
+menu "Litboot UEFI bootloader configuration"
+
+config LITBOOT
+    bool "Build litboot UEFI bootloader"
+    default y
+    help
+        Build the Litboot UEFI bootloader (BOOTX64.EFI).
+
+config LITBOOT_VERBOSE
+    bool "Print boot log to the screen"
+    depends on LITBOOT
+    default y
+    help
+        Print boot logs on the screen.
+
+endmenu

@@ -15,6 +15,26 @@ export ARCH_LDFLAGS := \
     -mcmodel=kernel \
     -Wl,-no-pie
 
+export ARCH_UEFI_CFLAGS := \
+    --target=x86_64-pc-windows-msvc \
+    -std=c11 \
+    -ffreestanding \
+    -fshort-wchar \
+    -mno-red-zone \
+    -fno-stack-protector \
+    -Wall -Wextra \
+    -Iedk2 \
+    -Iedk2/X64 \
+    -I. \
+    -I$(LIBK_DIR) \
+    $(KCONFIG_CFLAGS)
+
+export ARCH_UEFI_LDFLAGS := \
+    /machine:x64 \
+    /subsystem:efi_application \
+    /entry:efi_main \
+    /nodefaultlib
+
 export CC := clang
 export LD := clang
 export AR := llvm-ar

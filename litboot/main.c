@@ -2,6 +2,10 @@
 #include <Protocol/LoadedImage.h>
 #include <Protocol/SimpleFileSystem.h>
 #include <Guid/FileInfo.h>
+#include <disk.h>
+#include <util.h>
+#include <config.h>
+#include <memory.h>
 
 EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE* system_table) {
     (void) image_handle;
@@ -9,76 +13,43 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE* system_tab
     EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* console = system_table->ConOut;
 
     console->ClearScreen(console);
-    console->OutputString(console, L"Welcome to litboot!\r\n");
+    efi_printf(console, "Welcome to litboot!\r\n");
 
     EFI_BOOT_SERVICES* bs = system_table->BootServices;
 
-    EFI_GUID loaded_image_guid = EFI_LOADED_IMAGE_PROTOCOL_GUID;
-    EFI_GUID filesystem_guid = EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_GUID;
-
-    EFI_LOADED_IMAGE_PROTOCOL* loaded_image;
-    EFI_SIMPLE_FILE_SYSTEM_PROTOCOL* filesystem;
-    EFI_FILE_PROTOCOL* root;
-
-    EFI_STATUS status;
-
-    status = bs->HandleProtocol(image_handle, &loaded_image_guid, (void**)&loaded_image);
-    if (EFI_ERROR(status)) {
-        console->OutputString(console, L"Failed to open image\r\n");
+    disk_t disk;
+    if (!disk_enumerate(bs, &disk)) {
+        efi_printf(console, "Failed to enumerate disk handles!\r\n");
         goto halt;
     }
 
-    status = bs->HandleProtocol(loaded_image->DeviceHandle, &filesystem_guid, (void**)&filesystem);
-    if (EFI_ERROR(status)) {
-        console->OutputString(console, L"Failed to open filesystem\r\n");
+    file_t file;
+    if (!disk_search(bs, &file, &disk, L"\\boot\\litboot.conf")) {
+        efi_printf(console, "Bootloader configuration not found!\r\n");
         goto halt;
     }
 
-    status = filesystem->OpenVolume(filesystem, &root);
-    if (EFI_ERROR(status)) {
-        console->OutputString(console, L"Failed to open volume\r\n");
+    if (!disk_read_file(bs, &file)) {
+        efi_printf(console, "Failed to read bootloader configuration!\r\n");
         goto halt;
     }
 
-    EFI_FILE_PROTOCOL* file;
+    ((UINT8*)file.content)[file.size] = '\0';
 
-    status = root->Open(root, &file, L"\\message.txt", EFI_FILE_MODE_READ, 0);
-    if (EFI_ERROR(status)) {
-        console->OutputString(console, L"Failed to open message.txt\r\n");
-        root->Close(root);
+    config_t config;
+    if (!config_parse(&config, file.content, console)) {
+        efi_printf(console, "Failed to parse bootloader configuration!\r\n");
         goto halt;
     }
 
-    for (;;) {
-        CHAR8 buffer[256];
-        CHAR16 text[512];
-        UINTN size = sizeof(buffer);
+    char kernel_path[512];
+    memcpy(kernel_path, config.kernel_path, config.kernel_path_len);
+    kernel_path[config.kernel_path_len] = '\0';
 
-        status = file->Read(file, &size, buffer);
-        if (EFI_ERROR(status) || size == 0) {
-            console->OutputString(console, L"Failed to read message.txt\r\n");
-            root->Close(root);
-            goto halt;
-        }
+    efi_printf(console, "config: kernel path: %s", kernel_path);
 
-        UINTN length = 0;
-
-        for (UINTN i = 0; i < size; i++) {
-            if (buffer[i] == '\n')
-                text[length++] = L'\r';
-            
-            if (buffer[i] != '\r')
-                text[length++] = (CHAR16)(UINT8)buffer[i];
-        }
-
-        text[length] = L'\0';
-
-        console->OutputString(console, text);
-        break;
-    }
-
-    file->Close(file);
-    root->Close(root);
+    disk_close_file(bs, &file);
+    disk_close(bs, &disk);
 
 halt:
     for (;;) {}

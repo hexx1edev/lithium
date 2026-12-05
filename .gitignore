@@ -1,6 +1,6 @@
-/.cache
-/.claude
-/build
-/compile_commands.json
-/dt.dts
-/disk.img
+.cache
+.config
+.config.old
+build
+compile_commands.json
+defconfig

@@ -1,0 +1,25 @@
+mainmenu "Lithium OS configuration"
+
+menu "Architecture configuration"
+
+choice
+    prompt "Target Architecture"
+    default ARCH_X86_64
+
+config ARCH_X86_64
+    bool "x86_64"
+
+config ARCH_AARCH64
+    bool "aarch64"
+
+endchoice
+
+config ARCH
+    string
+    default "x86_64" if ARCH_X86_64
+    default "aarch64" if ARCH_AARCH64
+
+endmenu
+
+source "litboot/Kconfig"
+source "libk/Kconfig"
