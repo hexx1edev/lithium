@@ -39,3 +39,4 @@ export CC := clang
 export LD := clang
 export AR := llvm-ar
 export OBJCOPY := llvm-objcopy
+export STRIP := llvm-strip

@@ -1,5 +1,26 @@
 mainmenu "Lithium OS configuration"
 
+menu "Compiler and linker configuration"
+
+config OPTIMIZATION_LEVEL
+    int "Optimization level"
+    range 0 3
+    default 2
+    help
+        Compiler optimization level.
+        0: No optimization
+        1: Basic optimization
+        2: Default optimization
+        3: Aggressive optimization
+
+config STRIP
+    bool "Strip kernel and bootloader"
+    default y
+    help
+        Reduce kernel and bootloader binaries size by cutting out unnecessary bytes.
+
+endmenu
+
 menu "Architecture configuration"
 
 choice
@@ -9,17 +30,14 @@ choice
 config ARCH_X86_64
     bool "x86_64"
 
-config ARCH_AARCH64
-    bool "aarch64"
-
 endchoice
 
 config ARCH
     string
     default "x86_64" if ARCH_X86_64
-    default "aarch64" if ARCH_AARCH64
 
 endmenu
 
 source "litboot/Kconfig"
 source "libk/Kconfig"
+source "kernel/Kconfig"

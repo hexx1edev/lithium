@@ -15,6 +15,9 @@ $(LITBOOT_BUILD)/BOOTX64.EFI: $(OBJECTS) $(LIBK_UEFI)
 	@echo "--> Linking $(shell realpath --relative-to="$(PROJECT_ROOT)" "$@")"
 	@mkdir -p $(dir $@)
 	@$(LITBOOT_LLD) $(ARCH_UEFI_LDFLAGS) /out:$@ $^
+ifeq ($(CONFIG_STRIP),y)
+	@$(STRIP) $@
+endif
 
 $(LITBOOT_BUILD)/%.o: %
 	@echo "-> Compiling $<"

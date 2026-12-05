@@ -1,0 +1,9 @@
+menu "Lithium kernel configuration"
+
+config KERNEL
+    bool "Build Lithium 64-bit kernel"
+    default y
+    help
+        Build the Lithium 64-bit kernel.
+
+endmenu

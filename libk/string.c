@@ -114,6 +114,15 @@ unsigned long strtoul(const char* nptr, char** endptr, int base) {
 	return (acc);
 }
 
+char* strcpy(char* dest, const char* src) {
+	char* d = dest;
+	const char* s = src;
+
+	while ((*d++ = *s++) != '\0');
+
+	return dest;
+}
+
 bool isdigit(char c) {
     return c >= '0' && c <= '9';
 }

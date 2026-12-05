@@ -1,3 +1,28 @@
+
+#
+# Compiler and linker configuration
+#
+CONFIG_OPTIMIZATION_LEVEL=2
+CONFIG_STRIP=y
+
+#
+# Architecture configuration
+#
 CONFIG_ARCH_X86_64=y
+# CONFIG_ARCH_AARCH64 is not set
+CONFIG_ARCH="x86_64"
+
+#
+# Litboot UEFI bootloader configuration
+#
 CONFIG_LITBOOT=y
 CONFIG_LITBOOT_VERBOSE=y
+
+#
+# Kernel library (libk)
+#
+
+#
+# Lithium kernel configuration
+#
+CONFIG_KERNEL=y

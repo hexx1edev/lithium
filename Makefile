@@ -1,9 +1,9 @@
 include config.mk
 
-.PHONY: all libk litboot clean distclean mrproper
+.PHONY: all libk litboot kernel clean distclean mrproper
 .PHONY: menuconfig guiconfig defconfig blankconfig oldconfig olddefconfig alldefconfig allnoconfig allyesconfig savedefconfig
 
-all: $(AUTOCONF_H) libk $(if $(filter y,$(CONFIG_LITBOOT)),litboot)
+all: $(AUTOCONF_H) libk $(if $(filter y,$(CONFIG_LITBOOT)),litboot) $(if $(filter y,$(CONFIG_KERNEL)),kernel)
 
 libk: $(AUTOCONF_H)
 	@echo "--> Building $@"
@@ -12,6 +12,10 @@ libk: $(AUTOCONF_H)
 litboot: $(AUTOCONF_H) libk
 	@echo "--> Building $@"
 	@$(MAKE) -C litboot
+
+kernel: $(AUTOCONF_H) libk
+	@echo "--> Building $@"
+	@$(MAKE) -C kernel
 
 $(AUTOCONF_H): $(KCONFIG_CONFIG)
 	@mkdir -p $(dir $(AUTOCONF_H)) $(dir $(AUTO_CONF))

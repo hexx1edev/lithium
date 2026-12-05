@@ -18,6 +18,7 @@ truncate -s 248M "$MAIN_IMG"
 mkfs.fat -F 32 -n LITHIUM "$MAIN_IMG" >/dev/null
 mmd -i "$MAIN_IMG" ::/boot
 mcopy -i "$MAIN_IMG" litboot.conf ::/boot/litboot.conf
+mcopy -i "$MAIN_IMG" build/kernel/lithium.elf ::/boot/lithium.elf
 
 # 257 MB disk image (256 MB partitions + GPT overhead)
 gptool create "$DISK_IMG" 257M

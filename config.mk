@@ -30,7 +30,8 @@ export CFLAGS := \
     -I$(LIBK_DIR) \
     -I$(PROTOCOL_DIR) \
     -I. \
-    $(KCONFIG_CFLAGS)
+    $(KCONFIG_CFLAGS) \
+    -O$(CONFIG_OPTIMIZATION_LEVEL)
 
 export LDFLAGS := \
     $(ARCH_LDFLAGS) \
