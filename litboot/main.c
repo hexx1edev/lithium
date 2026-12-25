@@ -1,3 +1,5 @@
+#include "Uefi/UefiBaseType.h"
+#include "boot.h"
 #include <Uefi.h>
 #include <Protocol/LoadedImage.h>
 #include <Protocol/SimpleFileSystem.h>
@@ -8,20 +10,20 @@
 #include <memory.h>
 #include <string.h>
 #include <elf.h>
+#include <mmu.h>
+
+#define PAGE_SIZE 4096
 
 __attribute__((noreturn))
-static void enter_kernel(uint64_t cr3, uint64_t entry, uint64_t stack_top, void *boot_info) {
+static void enter_kernel(uint64_t entry) {
     __asm__ volatile (
         "cli\n\t"
-        "mov %0, %%cr3\n\t"
-        "mov %1, %%rsp\n\t"
-        "xor %%rbp, %%rbp\n\t"
-        "mov %2, %%rdi\n\t"
-        "jmp *%3\n\t"
+        "jmp *%0\n\t"
         :
-        : "r"(cr3), "r"(stack_top), "r"(boot_info), "r"(entry)
-        : "rdi", "rbp", "memory"
+        : "r"(entry)
+        : "memory"
     );
+
     __builtin_unreachable();
 }
 
@@ -98,7 +100,115 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE* system_tab
     disk_close_file(bs, &kernel_file);
     disk_close(bs, &disk);
 
+    efi_printf(console, "boot: mapping bootloader code before jump\r\n");
+
+    EFI_MEMORY_DESCRIPTOR* memory_map = NULL;
+
+    UINTN memory_map_size = 0;
+    UINTN memory_map_capacity = 0;
+
+    UINTN map_key = 0;
+    UINTN descriptor_size = 0;
+    UINT32 descriptor_version = 0;
+
+    EFI_STATUS status = bs->GetMemoryMap(
+        &memory_map_size,
+        NULL,
+        &map_key,
+        &descriptor_size,
+        &descriptor_version
+    );
+
+    if (status != EFI_BUFFER_TOO_SMALL) {
+        efi_eprintf(console, "boot: failed to get memory map\r\n");
+        goto halt;
+    }
+
+    // Reserve extra space for descriptors created by page-table allocations.
+    memory_map_capacity = memory_map_size + 64 * descriptor_size;
+
+    status = bs->AllocatePool(
+        EfiLoaderData,
+        memory_map_capacity,
+        (void**)&memory_map
+    );
+
+    if (EFI_ERROR(status)) {
+        efi_eprintf(console, "boot: failed to get memory map\r\n");
+        goto halt;
+    }
+
+    // Retrieve initial map.
+    memory_map_size = memory_map_capacity;
+
+    status = bs->GetMemoryMap(
+        &memory_map_size,
+        memory_map,
+        &map_key,
+        &descriptor_size,
+        &descriptor_version
+    );
+
+    if (EFI_ERROR(status)) {
+        efi_eprintf(console, "boot: failed to get memory map\r\n");
+        bs->FreePool(memory_map);
+        goto halt;
+    }
+
+    EFI_MEMORY_DESCRIPTOR* desc = memory_map;
+
+    for (UINTN i = 0;
+        i < memory_map_size / descriptor_size;
+        i++) {
+
+        if (desc->Type == EfiLoaderCode ||
+            desc->Type == EfiLoaderData ||
+            desc->Type == EfiBootServicesCode ||
+            desc->Type == EfiBootServicesData) {
+
+            uintptr_t start = desc->PhysicalStart;
+            uintptr_t size = desc->NumberOfPages * PAGE_SIZE;
+
+            if (!mmu_map_range(
+                console, bs,
+                start, start,
+                size,
+                true, true, true,
+                false
+            )) {
+                goto halt;
+            }
+        }
+
+        desc = (EFI_MEMORY_DESCRIPTOR*)
+            ((uint8_t*)desc + descriptor_size);
+    }
+
     efi_printf(console, "Kernel load done! Goodbye!\r\n");
+
+    memory_map_size = memory_map_capacity;
+
+    status = bs->GetMemoryMap(
+        &memory_map_size,
+        memory_map,
+        &map_key,
+        &descriptor_size,
+        &descriptor_version
+    );
+
+    if (EFI_ERROR(status)) {
+        efi_eprintf(console, "boot: failed to get memory map\r\n");
+        bs->FreePool(memory_map);
+        goto halt;
+    }
+
+    if (EFI_ERROR(bs->ExitBootServices(image_handle, map_key))) {
+        efi_eprintf(console, "boot: failed to exit boot services\r\n");
+        goto halt;
+    }
+
+    mmu_switch_mappings();
+    enter_kernel(LITBOOT_LOAD_ADDR);
 
 halt:
     for (;;) {}

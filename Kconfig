@@ -19,6 +19,12 @@ config STRIP
     help
         Reduce kernel and bootloader binaries size by cutting out unnecessary bytes.
 
+config DEBUG
+    bool "Enable debug symbols build"
+    default n
+    help
+        Enable building debug symbols for bootloader, kernel and libk.
+
 endmenu
 
 menu "Architecture configuration"

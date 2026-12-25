@@ -323,7 +323,8 @@ bool elf_load_kernel(EFI_BOOT_SERVICES* bs, EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* con
             phdr->p_memsz,
             read,
             write,
-            execute
+            execute,
+            true
         )) {
             efi_eprintf(console, "elf: failed to map PT_LOAD segment in memory\r\n");
             return false;

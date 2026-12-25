@@ -33,6 +33,10 @@ export CFLAGS := \
     $(KCONFIG_CFLAGS) \
     -O$(CONFIG_OPTIMIZATION_LEVEL)
 
+ifeq ($(CONFIG_DEBUG),y)
+	CFLAGS += -g
+endif
+
 export LDFLAGS := \
     $(ARCH_LDFLAGS) \
     -nostdlib \

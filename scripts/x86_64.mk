@@ -30,6 +30,10 @@ export ARCH_UEFI_CFLAGS := \
     -I$(PROTOCOL_DIR) \
     $(KCONFIG_CFLAGS)
 
+ifeq ($(CONFIG_DEBUG),y)
+	ARCH_UEFI_CFLAGS += -g
+endif
+
 export ARCH_UEFI_LDFLAGS := \
     /machine:x64 \
     /subsystem:efi_application \

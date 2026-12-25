@@ -15,13 +15,14 @@ SECTIONS
 {
     . = KERNEL_BASE;
 
+    .text : ALIGN(4K) {
+        KEEP(*(.text.entry))
+        *(.text .text.*)
+    } :text
+
     .litboot : ALIGN(4K) {
         KEEP(*(.litboot))
     } :litboot
-
-    .text : ALIGN(4K) {
-        *(.text .text.*)
-    } :text
 
     .rodata : ALIGN(4K) {
         *(.rodata .rodata.*)

@@ -26,7 +26,16 @@
 
 static EFI_PHYSICAL_ADDRESS pml4_phys = 0;
 
-bool mmu_map(EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* console, EFI_BOOT_SERVICES* bs, uintptr_t phys, uintptr_t virt, bool read, bool write, bool execute) {
+bool mmu_map(
+    EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* console,
+    EFI_BOOT_SERVICES* bs,
+    uintptr_t phys,
+    uintptr_t virt,
+    bool read,
+    bool write,
+    bool execute,
+    bool verbose
+) {
     phys = ALIGN_DOWN(phys);
     virt = ALIGN_DOWN(virt);
 
@@ -136,11 +145,12 @@ bool mmu_map(EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* console, EFI_BOOT_SERVICES* bs, ui
 
     pt[PT_INDEX(virt)] = pt_entry;
 
-    efi_printf(console, "mmu: mapped va=0x%llx to pa=0x%llx as %c%c%c\r\n", virt, phys,
-        read ? 'r' : '-',
-        write ? 'w' : '-',
-        execute ? 'x' : '-'
-    );
+    if (verbose)
+        efi_printf(console, "mmu: mapped va=0x%llx to pa=0x%llx as %c%c%c\r\n", virt, phys,
+            read ? 'r' : '-',
+            write ? 'w' : '-',
+            execute ? 'x' : '-'
+        );
 
     return true;
 }
@@ -153,7 +163,8 @@ bool mmu_map_range(
     uintptr_t size,
     bool read,
     bool write,
-    bool execute
+    bool execute,
+    bool verbose
 ) {
     if (size == 0)
         return true;
@@ -181,12 +192,22 @@ bool mmu_map_range(
             console, bs,
             phys + i * PAGE_SIZE,
             virt + i * PAGE_SIZE,
-            read, write, execute
+            read, write, execute,
+            verbose
         ))
             return false;
     }
 
     return true;
+}
+
+void mmu_switch_mappings() {
+    __asm__ volatile (
+        "mov %0, %%cr3"
+        :
+        : "r"(pml4_phys)
+        : "memory"
+    );
 }
 
 #else

@@ -4,6 +4,7 @@
 #
 CONFIG_OPTIMIZATION_LEVEL=2
 CONFIG_STRIP=y
+CONFIG_DEBUG=n
 
 #
 # Architecture configuration
