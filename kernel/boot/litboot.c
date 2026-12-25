@@ -2,5 +2,5 @@
 
 __attribute__((section(".litboot"))) LitbootHeader litboot_header = {
     .magic = "LITBOOT ",
-    .version = 1,
+    .version = LITBOOT_VERSION,
 };

@@ -27,6 +27,7 @@ export ARCH_UEFI_CFLAGS := \
     -Iedk2/X64 \
     -I. \
     -I$(LIBK_DIR) \
+    -I$(PROTOCOL_DIR) \
     $(KCONFIG_CFLAGS)
 
 export ARCH_UEFI_LDFLAGS := \

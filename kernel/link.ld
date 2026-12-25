@@ -19,19 +19,13 @@ SECTIONS
         KEEP(*(.litboot))
     } :litboot
 
-    . = ALIGN(CONSTANT(MAXPAGESIZE));
-
     .text : ALIGN(4K) {
         *(.text .text.*)
     } :text
 
-    . = ALIGN(CONSTANT(MAXPAGESIZE));
-
     .rodata : ALIGN(4K) {
         *(.rodata .rodata.*)
     } :rodata
-
-    . = ALIGN(CONSTANT(MAXPAGESIZE));
 
     .data : ALIGN(4K) {
         *(.data .data.*)
