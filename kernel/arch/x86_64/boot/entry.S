@@ -11,9 +11,6 @@ _start:
     lea rsp, [rip + __stack_top]
     and rsp, -16
 
-    mov al, 'A'
-    out 0xE9, al
-
     call kentry
 
 .hang:

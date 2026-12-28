@@ -1,9 +1,4 @@
-#include "Uefi/UefiBaseType.h"
-#include "boot.h"
 #include <Uefi.h>
-#include <Protocol/LoadedImage.h>
-#include <Protocol/SimpleFileSystem.h>
-#include <Guid/FileInfo.h>
 #include <disk.h>
 #include <util.h>
 #include <config.h>
@@ -11,6 +6,9 @@
 #include <string.h>
 #include <elf.h>
 #include <mmu.h>
+#include <litboot.h>
+#include <boottags.h>
+#include <framebuffer.h>
 
 #define PAGE_SIZE 4096
 
@@ -91,7 +89,9 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE* system_tab
         goto halt;
     }
 
-    if (!elf_load_kernel(bs, console, kernel_file.content, kernel_file.size)) {
+    LitbootHeader* hdr;
+
+    if (!elf_load_kernel(bs, console, kernel_file.content, kernel_file.size, &hdr)) {
         efi_eprintf(console, "boot: failed to load kernel executable!\r\n", config.kernel_path);
         goto halt;
     }
@@ -174,7 +174,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE* system_tab
                 start, start,
                 size,
                 true, true, true,
-                false
+                true
             )) {
                 goto halt;
             }
@@ -183,6 +183,12 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE* system_tab
         desc = (EFI_MEMORY_DESCRIPTOR*)
             ((uint8_t*)desc + descriptor_size);
     }
+
+    efi_printf(console, "boot: discovering hardware and setting up boot tags\r\n");
+
+    framebuffer_discover(console, bs);
+
+    hdr->first_tag = get_first_boot_tag();
 
     efi_printf(console, "Kernel load done! Goodbye!\r\n");
 

@@ -4,6 +4,7 @@ export BUILD_DIR := $(PROJECT_ROOT)build
 export LIBK_DIR := $(PROJECT_ROOT)libk
 export LITBOOT_DIR := $(PROJECT_ROOT)litboot
 export PROTOCOL_DIR := $(PROJECT_ROOT)protocol
+export KERNEL_DIR := $(PROJECT_ROOT)kernel
 
 export KCONFIG_CONFIG := $(PROJECT_ROOT).config
 export AUTOCONF_H := $(BUILD_DIR)/include/generated/autoconf.h
@@ -29,7 +30,6 @@ export CFLAGS := \
     -fno-jump-tables \
     -I$(LIBK_DIR) \
     -I$(PROTOCOL_DIR) \
-    -I. \
     $(KCONFIG_CFLAGS) \
     -O$(CONFIG_OPTIMIZATION_LEVEL)
 

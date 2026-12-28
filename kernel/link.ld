@@ -35,6 +35,11 @@ SECTIONS
     .bss : ALIGN(4K) {
         *(COMMON)
         *(.bss .bss.*)
+
+        . = ALIGN(4K);
+        __stack_bottom = .;
+        . += 32M;
+        __stack_top = .;
     } :data
 
     /DISCARD/ : {
@@ -42,8 +47,4 @@ SECTIONS
         *(.note .note.*)
         *(.comment)
     }
-
-    __stack_bottom = .;
-    . += 32M;
-    __stack_top = .;
 }

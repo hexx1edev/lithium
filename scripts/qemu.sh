@@ -21,6 +21,7 @@ exec qemu-system-x86_64 \
     -drive format=raw,file=build/disk.img \
     -net none \
     -debugcon stdio -global isa-debugcon.iobase=0xe9 \
+    # -s -S
     # -no-shutdown \
     # -d int,cpu_reset,guest_errors \
     # -D qemu.log

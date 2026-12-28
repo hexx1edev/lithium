@@ -193,10 +193,16 @@ bool mmu_map_range(
             phys + i * PAGE_SIZE,
             virt + i * PAGE_SIZE,
             read, write, execute,
-            verbose
+            false
         ))
             return false;
     }
+
+    efi_printf(console, "mmu: mapped range va=0x%llx size=%llu to pa=%llx as %c%c%c\r\n", virt, size, phys,
+        read ? 'r' : '-',
+        write ? 'w' : '-',
+        execute ? 'x' : '-'
+    );
 
     return true;
 }

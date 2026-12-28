@@ -7,6 +7,8 @@ DEPS := $(OBJECTS:.o=.d)
 
 LITBOOT_LLD := lld-link
 
+ARCH_UEFI_CFLAGS += -I$(LITBOOT_DIR)
+
 all: $(LITBOOT_BUILD)/BOOTX64.EFI
 
 -include $(DEPS)

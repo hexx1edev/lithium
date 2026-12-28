@@ -1,3 +1,5 @@
+#include <kernel/main.h>
+
 void kentry() {
-    for (;;) {}
+    kmain();
 }

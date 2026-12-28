@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <generated/autoconf.h>
 #include <string.h>
-#include <boot.h>
+#include <litboot.h>
 #include <mmu.h>
 
 #define EI_NIDENT       16
@@ -131,7 +131,7 @@ typedef struct {
     uint64_t sh_entsize;
 } Elf64_Shdr;
 
-bool elf_load_kernel(EFI_BOOT_SERVICES* bs, EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* console, void* data, size_t size) {
+bool elf_load_kernel(EFI_BOOT_SERVICES* bs, EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* console, void* data, size_t size, LitbootHeader** lb) {
     Elf64_Ehdr* hdr = (Elf64_Ehdr*) data;
     if (memcmp(hdr, "\x7f" "ELF", 4) != 0) {
         efi_eprintf(console, "elf: invalid ELF header magic!\r\n");
@@ -193,13 +193,33 @@ bool elf_load_kernel(EFI_BOOT_SERVICES* bs, EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* con
     const char* shstrtab = (const char*)((uintptr_t)data + shstr->sh_offset);
 
     bool litbootPassed = false;
+    uintptr_t litboot_segment = 0;
+    uintptr_t litboot_offset = 0;
 
-    // Validate litboot section
+    // Validate ELF image and litboot section
     for (uint16_t i = 0; i < hdr->e_phnum; i++) {
         Elf64_Phdr* phdr = &phdrs[i];
 
         if (phdr->p_type != PT_LOAD)
             continue;
+
+        if (phdr->p_memsz == 0)
+            continue;
+
+        if (phdr->p_filesz > phdr->p_memsz) {
+            efi_eprintf(console, "elf: segment file size is larger than memory size\r\n");
+            return false;
+        }
+
+        if (phdr->p_offset > size || phdr->p_filesz > size - phdr->p_offset) {
+            efi_eprintf(console, "elf: segment is outside of ELF size\r\n");
+            return false;
+        }
+
+        if (phdr->p_paddr > UINT64_MAX - phdr->p_memsz) {
+            efi_eprintf(console, "elf: invalid load address\r\n");
+            return false;
+        }
 
         for (uint16_t j = 0; j < hdr->e_shnum; j++) {
             Elf64_Shdr* shdr = &shdrs[j];
@@ -248,9 +268,17 @@ bool elf_load_kernel(EFI_BOOT_SERVICES* bs, EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* con
                     return false;
                 }
 
+                litboot_segment = phdr->p_vaddr;
+                litboot_offset = shdr->sh_addr - phdr->p_vaddr;
+
                 litbootPassed = true;
             }
         }
+    }
+
+    if (!litbootPassed) {
+        efi_eprintf(console, "litboot: not a litboot image!\r\n");
+        return false;
     }
 
     // Load kernel
@@ -262,21 +290,6 @@ bool elf_load_kernel(EFI_BOOT_SERVICES* bs, EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* con
 
         if (phdr->p_memsz == 0)
             continue;
-
-        if (phdr->p_filesz > phdr->p_memsz) {
-            efi_eprintf(console, "elf: segment file size is larger than memory size\r\n");
-            return false;
-        }
-
-        if (phdr->p_offset > size || phdr->p_filesz > size - phdr->p_offset) {
-            efi_eprintf(console, "elf: segment is outside of ELF size\r\n");
-            return false;
-        }
-
-        if (phdr->p_paddr > UINT64_MAX - phdr->p_memsz) {
-            efi_eprintf(console, "elf: invalid load address\r\n");
-            return false;
-        }
 
         UINTN offset = phdr->p_vaddr & (PAGE_SIZE - 1);
 
@@ -328,6 +341,10 @@ bool elf_load_kernel(EFI_BOOT_SERVICES* bs, EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL* con
         )) {
             efi_eprintf(console, "elf: failed to map PT_LOAD segment in memory\r\n");
             return false;
+        }
+
+        if (phdr->p_vaddr == litboot_segment) {
+            *lb = (LitbootHeader*)(phys_base + litboot_offset);
         }
     }
 
